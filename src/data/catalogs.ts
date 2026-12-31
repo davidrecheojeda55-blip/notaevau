@@ -200,4 +200,8 @@ export const SUGERENCIAS_BUSQUEDA = [
   'Medicina',
   'Informática',
   'Economía',
+  'Psicología',
+  'Farmacia',
+  'Criminología',
+  'Doble grado',
 ];

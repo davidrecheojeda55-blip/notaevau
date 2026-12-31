@@ -2,13 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
-  Info,
   Search,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { CalculatorPanel } from './components/CalculatorPanel';
-import { DataInfoModal } from './components/DataInfoModal';
 import { DegreeCard } from './components/DegreeCard';
 import { DegreeDetailDrawer } from './components/DegreeDetailDrawer';
 import { KpiSummary } from './components/KpiSummary';
@@ -38,7 +36,6 @@ import type {
 
 export function App() {
   const [grados, setGrados] = useState<Grado[]>([]);
-  const [isDemoData, setIsDemoData] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const [notas, setNotas] = useState<NotasUsuario>(() => loadNotasFromStorage());
@@ -46,7 +43,6 @@ export function App() {
 
   const [tema, setTema] = useState<'light' | 'dark'>(() => loadTemaFromStorage());
   const [mobileCalcOpen, setMobileCalcOpen] = useState(false);
-  const [dataModalOpen, setDataModalOpen] = useState(false);
 
   // Search & filters
   const [busqueda, setBusqueda] = useState('');
@@ -80,7 +76,6 @@ export function App() {
     loadGrados().then((res) => {
       if (!active) return;
       setGrados(res.grados);
-      setIsDemoData(res.isDemoData);
       setLoading(false);
     });
     return () => {
@@ -97,11 +92,6 @@ export function App() {
   }, [notas]);
 
   const resumen = useMemo(() => calcularResumenPau(notas), [notas]);
-
-  const totalUniversidades = useMemo(
-    () => new Set(grados.map((g) => g.universidad)).size,
-    [grados],
-  );
 
   // Reset pagination when filters/search/sort change
   useEffect(() => {
@@ -281,30 +271,7 @@ export function App() {
         onModoChange={handleModoChange}
         tema={tema}
         onToggleTema={() => setTema((t) => (t === 'light' ? 'dark' : 'light'))}
-        isDemoData={isDemoData}
-        onOpenDataInfo={() => setDataModalOpen(true)}
       />
-
-      {/* Discrete demo dataset notice */}
-      {isDemoData && (
-        <div className="border-b border-slate-200/70 bg-white/60 dark:border-slate-800/70 dark:bg-slate-900/40">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-[11px] text-slate-500 sm:px-6 lg:px-8 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <Info className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
-              Datos orientativos de demostración ({grados.length} grados en{' '}
-              {totalUniversidades} universidades de toda España). Preparado para conectar
-              CSV oficial de QEDU / datos.gob.es.
-            </span>
-            <button
-              type="button"
-              onClick={() => setDataModalOpen(true)}
-              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              Ver guía de importación
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Mobile compact score bar */}
       <div className="sticky top-[105px] z-20 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-md sm:top-[61px] lg:hidden dark:border-slate-800 dark:bg-slate-900/95">
@@ -315,13 +282,13 @@ export function App() {
         >
           <div className="flex items-baseline gap-2">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Tu CAU:
+              Tu nota:
             </span>
             <span className="font-display text-lg font-extrabold text-indigo-700 tabular-nums dark:text-indigo-400">
-              {formatNota(resumen.cau)}
+              {formatNota(resumen.notaAdmision14)}
             </span>
-            <span className="text-[11px] text-slate-400">
-              ({notas.comunidadExamen})
+            <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+              / 14
             </span>
           </div>
           <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -641,8 +608,9 @@ export function App() {
 
       <footer className="mt-12 border-t border-slate-200/80 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          NotaEVAU · Notas medias y de corte en España. Las notas se guardan localmente
-          en tu navegador (<code className="font-mono text-[11px]">localStorage</code>).
+          NotaEVAU · Notas medias y de corte en España. Datos orientativos; consulta
+          siempre la convocatoria oficial de cada universidad. Tus notas se guardan
+          localmente (<code className="font-mono text-[11px]">localStorage</code>).
         </div>
       </footer>
 
@@ -653,15 +621,6 @@ export function App() {
         isDark={tema === 'dark'}
         onClose={() => setSelectedGradoId(null)}
         onApplyNotas={(next) => setNotas(next)}
-      />
-
-      {/* Data Source & Import Guide Modal */}
-      <DataInfoModal
-        open={dataModalOpen}
-        onClose={() => setDataModalOpen(false)}
-        totalGrados={grados.length}
-        totalUniversidades={totalUniversidades}
-        isDemoData={isDemoData}
       />
     </div>
   );

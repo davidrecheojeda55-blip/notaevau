@@ -1,11 +1,5 @@
 import { AlertTriangle, Check, Info, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import {
-  ASIGNATURAS_MODALIDAD,
-  ASIGNATURAS_PONDERABLES,
-  COMUNIDADES_AUTONOMAS,
-  LENGUAS_EXTRANJERAS,
-  REGLAS_POR_COMUNIDAD,
-} from '../data/catalogs';
+import { NOMBRE_CORTO_ASIGNATURA, ASIGNATURAS_MODALIDAD, ASIGNATURAS_PONDERABLES, COMUNIDADES_AUTONOMAS, LENGUAS_EXTRANJERAS, REGLAS_POR_COMUNIDAD } from '../data/catalogs';
 import { formatNota, parseInputNota } from '../lib/format';
 import type { HistoriaOpcion, NotasUsuario, ResumenPau } from '../types/pau';
 
@@ -157,35 +151,60 @@ export function CalculatorPanel({
           </div>
         </div>
 
-        {/* Live CAU summary strip */}
+        {/* Live Admisión / 14 summary strip */}
         <div className="mt-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
-              Nota de Acceso (CAU)
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Nota de Admisión
             </span>
             <div className="flex items-baseline gap-1">
               <span className="font-display text-2xl font-extrabold tracking-tight text-indigo-700 tabular-nums dark:text-indigo-400">
-                {formatNota(resumen.cau)}
+                {formatNota(resumen.notaAdmision14)}
               </span>
-              <span className="text-xs font-medium text-slate-400 tabular-nums">
-                / 10
+              <span className="text-xs font-semibold text-slate-400 tabular-nums">
+                / 14
               </span>
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-slate-200/70 pt-2 text-[11px] text-slate-600 tabular-nums dark:border-slate-800 dark:text-slate-400">
+          <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-slate-200/70 pt-2 text-[11px] text-slate-600 tabular-nums dark:border-slate-800 dark:text-slate-400">
+            <span>
+              CAU (sobre 10):{' '}
+              <strong className="text-slate-900 dark:text-slate-200">
+                {formatNota(resumen.cau)}
+              </strong>
+            </span>
+            <span className="text-right">
+              Optativas:{' '}
+              <strong className="text-indigo-700 dark:text-indigo-300">
+                +{formatNota(resumen.sumaAdmisionBase)}
+              </strong>
+            </span>
             <span>
               Bach (60%):{' '}
               <strong className="text-slate-900 dark:text-slate-200">
                 {formatNota(resumen.mediaBachillerato, 2)}
               </strong>
             </span>
-            <span>
+            <span className="text-right">
               Oblig (40%):{' '}
               <strong className="text-slate-900 dark:text-slate-200">
                 {formatNota(resumen.notaFaseObligatoria, 2)}
               </strong>
             </span>
           </div>
+          {resumen.ponderacionesBase.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {resumen.ponderacionesBase.map((p) => (
+                <span
+                  key={p.asignatura}
+                  title={`${p.asignatura}: ${formatNota(p.nota, 2)} × 0,2 = +${formatNota(p.aporte, 3)}`}
+                  className="inline-flex items-center gap-1 rounded-md border border-indigo-100 bg-indigo-50/70 px-1.5 py-0.5 text-[10px] font-medium text-indigo-800 tabular-nums dark:border-indigo-900/50 dark:bg-indigo-500/15 dark:text-indigo-300"
+                >
+                  {NOMBRE_CORTO_ASIGNATURA[p.asignatura] ?? p.asignatura} ×0,2 (+{formatNota(p.aporte, 2)})
+                </span>
+              ))}
+            </div>
+          )}
           {resumen.completo && (!resumen.superaFaseObligatoria || !resumen.superaCau) && (
             <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -197,7 +216,7 @@ export function CalculatorPanel({
             </div>
           )}
           <p className="mt-2 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-            La <strong className="text-slate-700 dark:text-slate-300">Nota de Admisión (sobre 14)</strong> se calcula en cada grado con sus ponderaciones.
+            Cálculo estimado sobre 14 con tus 2 mejores materias (×0,2). En cada grado se ajusta con la ponderación exacta de su universidad (0,1 o 0,2).
           </p>
         </div>
       </div>

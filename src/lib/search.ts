@@ -3,13 +3,13 @@ import { normalizeText } from './format';
 
 /**
  * Diccionario semántico de familias y sinónimos académicos en España.
- * Permite que búsquedas como "Finanzas", "ADE" o "Marketing" incluyan
- * variantes, menciones y dobles grados relacionados automáticamente.
+ * Diseñado para incluir variantes reales y dobles grados de la misma familia
+ * evitando arrastrar ramas enteras no relacionadas.
  */
 const SINONIMOS_FAMILIA: Record<string, string[]> = {
-  finanzas: ['finanzas', 'contabilidad', 'banca', 'seguros', 'actuarial', 'bolsa', 'inversion', 'economia', 'ade'],
-  banca: ['banca', 'finanzas', 'contabilidad', 'seguros', 'economia'],
-  contabilidad: ['contabilidad', 'finanzas', 'auditoria', 'fiscal', 'ade'],
+  finanzas: ['finanzas', 'contabilidad', 'banca', 'seguros', 'actuarial', 'bolsa', 'inversion', 'economia y finanzas'],
+  banca: ['banca', 'finanzas', 'contabilidad', 'seguros', 'actuarial'],
+  contabilidad: ['contabilidad', 'finanzas', 'auditoria', 'fiscal'],
   ade: [
     'ade',
     'administracion de empresas',
@@ -18,37 +18,72 @@ const SINONIMOS_FAMILIA: Record<string, string[]> = {
     'economia y empresa',
     'management',
     'bba',
-    'negocios',
+    'negocios internacionales',
   ],
-  empresa: ['empresa', 'ade', 'administracion de empresas', 'economia', 'management', 'negocios', 'finanzas'],
-  economia: ['economia', 'econometria', 'macroeconomia', 'finanzas', 'empresa', 'ade'],
+  empresa: ['empresa', 'ade', 'administracion de empresas', 'management', 'negocios'],
+  economia: ['economia', 'econometria', 'macroeconomia', 'economia y finanzas'],
   marketing: [
     'marketing',
-    'publicidad',
-    'rrpp',
-    'relaciones publicas',
     'investigacion de mercados',
-    'comercio',
+    'publicidad',
+    'comercio y marketing',
     'comercial',
-    'ventas',
-    'marca',
   ],
-  publicidad: ['publicidad', 'rrpp', 'relaciones publicas', 'marketing', 'comunicacion'],
-  derecho: ['derecho', 'leyes', 'abogacia', 'juridico', 'criminologia', 'justicia', 'politicas'],
+  publicidad: ['publicidad', 'rrpp', 'relaciones publicas', 'marketing'],
+  derecho: ['derecho', 'leyes', 'abogacia', 'juridico'],
   leyes: ['derecho', 'leyes', 'abogacia', 'juridico'],
-  ingenieria: ['ingenieria', 'aeroespacial', 'industrial', 'telecomunicaciones', 'civil', 'biomedica', 'informatica', 'software'],
-  informatica: ['informatica', 'software', 'programacion', 'computacion', 'datos', 'ia', 'inteligencia artificial'],
-  programacion: ['informatica', 'software', 'datos', 'ia', 'ingenieria'],
-  ia: ['inteligencia artificial', 'datos', 'informatica', 'matematicas', 'analytics'],
-  datos: ['datos', 'analytics', 'ia', 'estadistica', 'informatica'],
-  medicina: ['medicina', 'medico', 'salud', 'biomedicina', 'sanidad', 'cirugia'],
-  salud: ['medicina', 'enfermeria', 'psicologia', 'biomedicina', 'salud', 'sanidad', 'biotecnologia'],
-  enfermeria: ['enfermeria', 'salud', 'sanidad', 'cuidados'],
-  psicologia: ['psicologia', 'salud mental', 'neurociencia', 'conducta'],
-  comunicacion: ['periodismo', 'publicidad', 'rrpp', 'marketing', 'medios'],
-  profesor: ['educacion', 'magisterio', 'maestro', 'primaria', 'docencia'],
-  magisterio: ['educacion', 'magisterio', 'maestro', 'primaria'],
+  ingenieria: ['ingenieria', 'aeroespacial', 'industrial', 'telecomunicaciones', 'civil', 'biomedica', 'robotica', 'mecanica', 'electrica', 'electronica'],
+  informatica: ['informatica', 'software', 'computacion', 'ciberseguridad', 'inteligencia artificial'],
+  programacion: ['informatica', 'software', 'computacion'],
+  ia: ['inteligencia artificial', 'ia', 'ciencia de datos', 'ciencia e ingenieria de datos'],
+  datos: ['datos', 'analytics', 'estadistica', 'inteligencia artificial'],
+  medicina: ['medicina', 'medico', 'cirugia', 'ciencias biomedicas', 'biomedicina'],
+  salud: ['medicina', 'enfermeria', 'odontologia', 'farmacia', 'fisioterapia', 'biomedicina', 'logopedia', 'podologia', 'optica', 'nutricion'],
+  enfermeria: ['enfermeria', 'cuidados'],
+  psicologia: ['psicologia', 'salud mental', 'neurociencia'],
+  comunicacion: ['periodismo', 'publicidad', 'rrpp', 'comunicacion audiovisual'],
+  audiovisual: ['comunicacion audiovisual', 'audiovisual', 'cine'],
+  profesor: ['educacion primaria', 'educacion infantil', 'magisterio', 'maestro', 'pedagogia'],
+  magisterio: ['educacion primaria', 'educacion infantil', 'magisterio', 'maestro'],
+  infantil: ['educacion infantil', 'infantil'],
+  farmacia: ['farmacia', 'farmaceutico'],
+  odontologia: ['odontologia', 'dentista', 'dental'],
+  fisioterapia: ['fisioterapia', 'fisio', 'rehabilitacion'],
+  veterinaria: ['veterinaria', 'salud animal'],
+  nutricion: ['nutricion', 'dietetica', 'alimentacion'],
+  criminologia: ['criminologia', 'penal', 'forense'],
+  deporte: ['cafyd', 'inef', 'actividad fisica', 'educacion fisica'],
+  cafyd: ['cafyd', 'inef', 'actividad fisica', 'deporte'],
+  inef: ['cafyd', 'inef', 'actividad fisica', 'deporte'],
+  rrii: ['relaciones internacionales', 'rrii', 'diplomacia'],
+  internacional: ['relaciones internacionales', 'comercio internacional', 'negocios internacionales', 'rrii'],
+  politicas: ['ciencias politicas', 'politica', 'administracion publica'],
+  rrhh: ['recursos humanos', 'relaciones laborales', 'rrhh'],
+  laborales: ['relaciones laborales', 'recursos humanos', 'rrhh'],
+  turismo: ['turismo', 'hoteleria', 'direccion hotelera'],
+  biologia: ['biologia', 'biotecnologia', 'bioquimica', 'genetica'],
+  biotecnologia: ['biotecnologia', 'bioquimica', 'genetica'],
+  bioquimica: ['bioquimica', 'biotecnologia'],
+  matematicas: ['matematicas', 'estadistica'],
+  fisica: ['fisica', 'astrofisica', 'cuantica'],
+  quimica: ['quimica', 'ingenieria quimica'],
+  ciberseguridad: ['ciberseguridad', 'seguridad informatica'],
+  robotica: ['robotica', 'automatica', 'electronica'],
+  mecanica: ['ingenieria mecanica', 'mecanica'],
+  electrica: ['ingenieria electrica', 'electrica'],
+  electronica: ['ingenieria electronica', 'electronica', 'automatica'],
+  traduccion: ['traduccion', 'interpretacion'],
+  idiomas: ['traduccion', 'interpretacion', 'estudios ingleses', 'filologia'],
+  filologia: ['estudios ingleses', 'filologia', 'lengua', 'literatura'],
+  diseno: ['diseno', 'diseno industrial', 'diseno grafico'],
+  historia: ['historia', 'historia del arte', 'arqueologia'],
+  filosofia: ['filosofia', 'etica'],
+  arquitectura: ['arquitectura', 'arquitectura tecnica', 'edificacion', 'urbanismo'],
 };
+
+const STOPWORDS = new Set([
+  'y', 'e', 'o', 'u', 'en', 'de', 'del', 'la', 'las', 'el', 'los', 'con', 'por', 'para', 'grado', 'grados',
+]);
 
 export interface MatchResult {
   score: number;
@@ -63,9 +98,49 @@ function containsTerm(haystack: string, term: string): boolean {
   return haystack.includes(term);
 }
 
+function scoreSingleToken(
+  token: string,
+  nombre: string,
+  uni: string,
+  siglas: string,
+  ciudad: string,
+  rama: string,
+  keywords: string[],
+): { score: number; motivo: string | null } {
+  if (containsTerm(nombre, token)) {
+    return { score: 90, motivo: 'Coincidencia directa' };
+  }
+  if (siglas === token || containsTerm(uni, token) || containsTerm(ciudad, token)) {
+    return { score: 78, motivo: 'Universidad o ubicación' };
+  }
+  if (keywords.some((kw) => containsTerm(kw, token))) {
+    return { score: 70, motivo: 'Familia de carrera' };
+  }
+  const sinonimos = SINONIMOS_FAMILIA[token] ?? [];
+  for (const sin of sinonimos) {
+    if (containsTerm(nombre, sin)) {
+      return { score: 62, motivo: 'Grado relacionado' };
+    }
+    if (keywords.some((kw) => containsTerm(kw, sin))) {
+      return { score: 48, motivo: 'Afinidad temática' };
+    }
+  }
+  if (token.length >= 5 && containsTerm(rama, token)) {
+    return { score: 40, motivo: 'Misma rama' };
+  }
+  return { score: 0, motivo: null };
+}
+
 export function matchGradoQuery(grado: Grado, rawQuery: string): MatchResult {
   const q = normalizeText(rawQuery);
   if (!q) return { score: 0, motivo: null };
+
+  // Consulta especial para filtrar directamente todos los dobles grados
+  if (q === 'doble' || q === 'dobles' || q === 'doble grado' || q === 'dobles grados') {
+    return grado.es_doble_grado
+      ? { score: 100, motivo: 'Doble grado' }
+      : { score: 0, motivo: null };
+  }
 
   const nombre = normalizeText(grado.nombre_grado);
   const uni = normalizeText(grado.universidad);
@@ -74,57 +149,46 @@ export function matchGradoQuery(grado: Grado, rawQuery: string): MatchResult {
   const rama = normalizeText(grado.rama);
   const keywords = grado.familia_palabras_clave.map(normalizeText);
 
-  // Coincidencia exacta / directa en el nombre del grado
+  // Coincidencia exacta de la frase completa en el nombre del grado
   if (containsTerm(nombre, q)) {
-    const esPrincipal = !grado.es_doble_grado;
     return {
-      score: esPrincipal ? 100 : 88,
+      score: grado.es_doble_grado ? 92 : 100,
       motivo: grado.es_doble_grado ? 'Doble grado relacionado' : 'Coincidencia directa',
     };
   }
 
-  // Coincidencia por universidad, siglas o ciudad
-  if (containsTerm(uni, q) || siglas === q || containsTerm(ciudad, q)) {
-    return { score: 75, motivo: 'Universidad o ubicación' };
+  // Coincidencia exacta de la frase completa en universidad, siglas o ubicación
+  if (siglas === q || containsTerm(uni, q) || containsTerm(ciudad, q)) {
+    return { score: 85, motivo: 'Universidad o ubicación' };
   }
 
-  // Expansión semántica por tokens
-  const tokens = q.split(/\s+/).filter(Boolean);
-  let bestScore = 0;
-  let motivo: string | null = null;
+  // Separar tokens ignorando palabras vacías ("y", "en", "de", "grado", etc.)
+  const tokens = q
+    .split(/\s+/)
+    .filter((t) => t.length > 0 && !STOPWORDS.has(t));
+
+  if (tokens.length === 0) return { score: 0, motivo: null };
+
+  // Para búsquedas de varios términos (ej. "Matemáticas y Física", "Derecho y ADE"),
+  // exigimos que TODOS los términos relevantes coincidan (AND lógico).
+  let totalScore = 0;
+  let primaryMotivo: string | null = null;
 
   for (const token of tokens) {
-    if (containsTerm(nombre, token)) {
-      bestScore = Math.max(bestScore, 80);
-      motivo = 'Nombre del grado';
-      continue;
+    const res = scoreSingleToken(token, nombre, uni, siglas, ciudad, rama, keywords);
+    if (res.score === 0) {
+      return { score: 0, motivo: null };
     }
-
-    if (keywords.some((kw) => containsTerm(kw, token) || (kw.length >= 4 && token.includes(kw)))) {
-      bestScore = Math.max(bestScore, 68);
-      motivo = 'Familia de carrera';
-      continue;
-    }
-
-    // Buscar sinónimos
-    const sinonimos = SINONIMOS_FAMILIA[token] ?? [];
-    for (const sin of sinonimos) {
-      if (containsTerm(nombre, sin)) {
-        bestScore = Math.max(bestScore, 62);
-        motivo = 'Grado relacionado';
-        break;
-      }
-      if (keywords.some((kw) => containsTerm(kw, sin))) {
-        bestScore = Math.max(bestScore, 48);
-        motivo = 'Afinidad temática';
-      }
-    }
-
-    if (containsTerm(rama, token)) {
-      bestScore = Math.max(bestScore, 40);
-      motivo = 'Misma rama';
-    }
+    totalScore += res.score;
+    if (!primaryMotivo) primaryMotivo = res.motivo;
   }
 
-  return { score: bestScore, motivo };
+  const avgScore = Math.round(totalScore / tokens.length);
+  return {
+    score: avgScore,
+    motivo:
+      grado.es_doble_grado && primaryMotivo === 'Coincidencia directa'
+        ? 'Doble grado relacionado'
+        : primaryMotivo,
+  };
 }

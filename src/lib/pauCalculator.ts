@@ -44,10 +44,66 @@ export function calcularResumenPau(notas: NotasUsuario): ResumenPau {
 
   const superaCau = cau !== null && cau >= 5.0;
 
+  // Cálculo general sobre 14 desde el inicio usando las 2 mejores materias aprobadas (≥ 5)
+  // con coeficiente de referencia 0,2 y respetando la exclusión autonómica de Matemáticas.
+  const regla = REGLAS_POR_COMUNIDAD[notas.comunidadExamen];
+  const evitarMatSimultaneas = regla?.evitarMatematicasSimultaneas ?? true;
+  const mejorBase = new Map<string, Candidata>();
+
+  const considerBase = (
+    asignatura: string,
+    nota: number | null,
+    origen: 'optativa' | 'modalidad',
+  ) => {
+    if (!asignatura || nota === null || nota < 5) return;
+    const aporte = round3(nota * 0.2);
+    const prev = mejorBase.get(asignatura);
+    if (!prev || aporte > prev.aporte) {
+      mejorBase.set(asignatura, {
+        asignatura,
+        nota,
+        coeficiente: 0.2,
+        aporte,
+        origen,
+      });
+    }
+  };
+
+  for (const opt of notas.optativas) {
+    considerBase(opt.asignatura, opt.nota, 'optativa');
+  }
+  if (notas.incluirModalidadEnAdmision) {
+    considerBase(notas.modalidadNombre, notas.modalidad, 'modalidad');
+  }
+
+  let baseList = Array.from(mejorBase.values()).sort((a, b) => b.aporte - a.aporte);
+  if (evitarMatSimultaneas) {
+    const matII = baseList.find((c) => c.asignatura === MAT_II);
+    const matCCSS = baseList.find((c) => c.asignatura === MAT_CCSS);
+    if (matII && matCCSS) {
+      const descartada = matII.aporte >= matCCSS.aporte ? matCCSS : matII;
+      baseList = baseList.filter((c) => c.asignatura !== descartada.asignatura);
+    }
+  }
+
+  const top2Base = baseList.slice(0, 2);
+  const sumaAdmisionBase = round3(top2Base.reduce((acc, c) => acc + c.aporte, 0));
+  const notaAdmision14 =
+    cau !== null ? round3(Math.min(14, cau + sumaAdmisionBase)) : null;
+
   return {
     mediaBachillerato,
     notaFaseObligatoria,
     cau,
+    notaAdmision14,
+    sumaAdmisionBase,
+    ponderacionesBase: top2Base.map((c) => ({
+      asignatura: c.asignatura,
+      nota: c.nota,
+      coeficiente: c.coeficiente,
+      aporte: c.aporte,
+      origen: c.origen,
+    })),
     superaFaseObligatoria,
     superaCau,
     completo: hasBach && hasOblig,

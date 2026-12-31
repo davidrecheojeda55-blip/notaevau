@@ -79,6 +79,9 @@ export interface ResumenPau {
   mediaBachillerato: number | null;
   notaFaseObligatoria: number | null;
   cau: number | null;
+  notaAdmision14: number | null;
+  sumaAdmisionBase: number;
+  ponderacionesBase: PonderacionAplicada[];
   superaFaseObligatoria: boolean;
   superaCau: boolean;
   completo: boolean;

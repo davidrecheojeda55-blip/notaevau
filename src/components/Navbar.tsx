@@ -1,4 +1,4 @@
-import { Calculator, Database, Moon, Sun, Target } from 'lucide-react';
+import { Calculator, Moon, Sun, Target } from 'lucide-react';
 import type { CalculadoraModo } from '../types/pau';
 
 interface NavbarProps {
@@ -6,8 +6,6 @@ interface NavbarProps {
   onModoChange: (modo: CalculadoraModo) => void;
   tema: 'light' | 'dark';
   onToggleTema: () => void;
-  isDemoData: boolean;
-  onOpenDataInfo: () => void;
 }
 
 export function Navbar({
@@ -15,8 +13,6 @@ export function Navbar({
   onModoChange,
   tema,
   onToggleTema,
-  isDemoData,
-  onOpenDataInfo,
 }: NavbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90">
@@ -75,18 +71,6 @@ export function Navbar({
 
         {/* Right utilities */}
         <div className="order-2 flex items-center gap-2 sm:order-3">
-          <button
-            type="button"
-            onClick={onOpenDataInfo}
-            title="Información sobre el origen de los datos"
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800"
-          >
-            <Database className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-            <span className="hidden sm:inline">
-              {isDemoData ? 'Datos demo' : 'Datos oficiales'}
-            </span>
-          </button>
-
           <button
             type="button"
             onClick={onToggleTema}
